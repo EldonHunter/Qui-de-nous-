@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qui de nous 5 ? — Résultats</title>
+<style>
+:root{--bg:#f5f6fb;--ink:#20243a;--muted:#777d91;--card:#fff;--line:#eceef5;--accent:#7057e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#28234f,#604bd0 65%,#8d75ef);color:#fff;padding:42px 22px 76px}
+.wrap{max-width:1120px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800;opacity:.76}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.04;margin:12px 0}.sub{color:#e5e0ff;font-size:15px}
+main{max-width:1120px;margin:-42px auto 60px;padding:0 20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.stat,.panel,.question{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 26px #25204b0a}
+.stat{padding:18px 20px}.stat strong{display:block;font-size:28px}.stat span{font-size:12px;color:var(--muted)}
+.panel{padding:20px;margin-bottom:22px}.panel h2{font-size:17px;margin:0 0 15px}
+.rankings{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.rank{padding:12px;border-radius:13px;background:#f8f8fc}.rank b{display:block;font-size:15px}.rank span{font-size:12px;color:var(--muted)}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:26px 0 16px}
+input,select{border:1px solid #e1e3ed;background:#fff;border-radius:12px;padding:12px 14px;font:inherit;color:var(--ink)}
+input{flex:1;min-width:220px}select{min-width:180px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 12px}.section-head h2{margin:0;font-size:21px}.section-head span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.question{padding:19px;min-width:0}.qtop{display:flex;justify-content:space-between;gap:12px;align-items:start}.number{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.1em}.question h3{font-size:16px;line-height:1.35;margin:6px 0 16px}
+.winner{display:inline-flex;align-items:center;gap:6px;background:#f1edff;color:#5d45c8;padding:7px 10px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}
+.chartrow{display:flex;align-items:center;gap:20px}.donut{width:142px;height:142px;border-radius:50%;position:relative;flex:0 0 142px}
+.donut:after{content:"";position:absolute;inset:29px;background:#fff;border-radius:50%}
+.legend{display:grid;gap:9px;min-width:0;flex:1}.legendrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px}.dot{width:9px;height:9px;border-radius:50%}.legendrow .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pct{font-weight:800;font-variant-numeric:tabular-nums}
+.foot{font-size:11px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.empty{display:none;padding:30px;text-align:center;color:var(--muted);background:#fff;border-radius:15px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 10px}
+@media(max-width:700px){header{padding-top:32px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.rankings{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.question{padding:16px}.chartrow{gap:15px}.donut{width:124px;height:124px;flex-basis:124px}.donut:after{inset:25px}.winner{font-size:10px}}
+@media(max-width:390px){.chartrow{gap:10px}.donut{width:108px;height:108px;flex-basis:108px}.donut:after{inset:22px}.legendrow{font-size:11px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Le classement du groupe</div><h1>Qui de nous 5 ?</h1><div class="sub">Tous les résultats, les votes et les grands gagnants réunis au même endroit.</div></div></header>
+<main>
+<div class="stats">
+ <div class="stat"><strong id="totalQ">16</strong><span>questions récapitulées</span></div>
+ <div class="stat"><strong>5</strong><span>réponses par question</span></div>
+ <div class="stat"><strong id="totalVotes">80</strong><span>votes au total</span></div>
+</div>
+<section class="panel"><h2>🏆 Classement général — personnes les plus citées</h2><div class="rankings" id="rankings"></div></section>
+<div class="section-head"><h2>Les questions et leurs résultats</h2><span>Chaque diagramme représente 5 votes</span></div>
+<div class="controls"><input id="search" type="search" placeholder="Rechercher une question ou un prénom…"><select id="person"><option value="">Tous les gagnants</option></select><select id="sort"><option value="original">Ordre des questions</option><option value="winner">Gagnant majoritaire d'abord</option><option value="az">Ordre alphabétique</option></select></div>
+<div class="grid" id="cards"></div><div class="empty" id="empty">Aucun résultat trouvé. Essaie une autre recherche.</div>
+</main><footer>Récapitulatif réalisé à partir des captures Google Forms fournies · 5 réponses par question</footer>
+<script>
+const DATA = {"questions": [{"q": "Qui de nous 5 ressortirait avec son ex ?", "votes": {"Isis": 20, "Anna": 20, "Kylian": 60}}, {"q": "Qui de nous 5 pourrait finir perdue dans un autre pays ?", "votes": {"Isis": 20, "Anna": 20, "Maya": 60}}, {"q": "Qui de nous 5 souffrirait si il passe au détecteur de mensonge ?", "votes": {"Isis": 20, "Kylian": 80}}, {"q": "Qui de nous 5 pourrait avoir une relation secrète ?", "votes": {"Isis": 40, "Kylian": 40, "Maya": 20}}, {"q": "Qui de nous 5 a le pire caractère ?", "votes": {"Isis": 20, "Kylian": 80}}, {"q": "Qui de nous 5 est le plus immature ?", "votes": {"Anna": 20, "Kylian": 60, "Maya": 20}}, {"q": "Qui de nous 5 est le plus susceptible de se faire scam par une IA ?", "votes": {"Anna": 100}}, {"q": "Qui de nous 5 pourrais finir dans Secret Story ?", "votes": {"Isis": 20, "Kylian": 60, "Léonie": 20}}, {"q": "Qui de nous 5 garderai jamais tes enfants ? (Imagine que tu en as)", "votes": {"Isis": 20, "Kylian": 80}}, {"q": "Qui de nous 5 risque de finir seul avec des chats ?", "votes": {"Kylian": 20, "Maya": 60, "Léonie": 20}}, {"q": "Qui de nous 5 est le chouchou des profs ?", "votes": {"Isis": 60, "Anna": 20, "Maya": 20}}, {"q": "Qui de nous 5 a le plus de chance de finir en psychiatrie ?", "votes": {"Kylian": 100}}, {"q": "Qui de nous 5 pourrait sortir avec l'ex d'un autre ?", "votes": {"Kylian": 100}}, {"q": "Qui de nous 5 pourrait sortir avec plusieurs personnes ?", "votes": {"Isis": 40, "Kylian": 60}}, {"q": "Qui de nous 5 se marie en premier ?", "votes": {"Anna": 20, "Léonie": 80}}, {"q": "Qui de nous 5 est le plus investi en cours ?", "votes": {"Isis": 20, "Anna": 80}}], "people": ["Isis", "Anna", "Kylian", "Maya", "Léonie"], "colors": {"Isis": "#3973d6", "Anna": "#e04422", "Kylian": "#ff9d00", "Maya": "#159b43", "Léonie": "#a000a8"}};
+const {questions,people,colors}=DATA;
+const countBy=Object.fromEntries(people.map(p=>[p,0]));
+questions.forEach(item=>Object.entries(item.votes).forEach(([p,pct])=>countBy[p]+=(pct/20)));
+const totalVotes=questions.length*5;
+document.getElementById('totalQ').textContent=questions.length;
+document.getElementById('totalVotes').textContent=totalVotes;
+const rankings=document.getElementById('rankings');
+[...people].sort((a,b)=>countBy[b]-countBy[a]).forEach((p,i)=>{
+ const el=document.createElement('div');el.className='rank';
+ el.innerHTML=`<b><span style="color:${colors[p]}">●</span> ${i+1}. ${p}</b><span>${countBy[p]} votes reçus · ${Math.round(countBy[p]/totalVotes*100)} % du total</span>`;
+ rankings.appendChild(el);
+});
+const personSelect=document.getElementById('person');
+people.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;personSelect.appendChild(o)});
+function winners(votes){const max=Math.max(...Object.values(votes));return Object.keys(votes).filter(p=>votes[p]===max)}
+function gradient(votes){let start=0,parts=[];Object.entries(votes).forEach(([p,pct])=>{parts.push(`${colors[p]} ${start}% ${start+pct}%`);start+=pct});return `conic-gradient(${parts.join(',')})`}
+function render(){
+ const term=document.getElementById('search').value.toLocaleLowerCase('fr');
+ const who=personSelect.value, sort=document.getElementById('sort').value;
+ let list=questions.map((q,i)=>({...q,index:i})).filter(q=>{
+  const win=winners(q.votes);
+  return (q.q.toLocaleLowerCase('fr').includes(term)||Object.keys(q.votes).some(p=>p.toLocaleLowerCase('fr').includes(term)))&&(!who||win.includes(who));
+ });
+ if(sort==='winner')list.sort((a,b)=>Math.max(...Object.values(b.votes))-Math.max(...Object.values(a.votes)));
+ if(sort==='az')list.sort((a,b)=>a.q.localeCompare(b.q,'fr'));
+ const cards=document.getElementById('cards');cards.innerHTML='';
+ list.forEach(item=>{
+  const win=winners(item.votes);
+  const card=document.createElement('article');card.className='question';
+  const legend=people.filter(p=>item.votes[p]).map(p=>`<div class="legendrow"><i class="dot" style="background:${colors[p]}"></i><span class="name">${p}</span><span class="pct">${item.votes[p]} %</span></div>`).join('');
+  card.innerHTML=`<div class="qtop"><div><div class="number">QUESTION ${String(item.index+1).padStart(2,'0')}</div><h3>${item.q}</h3></div><div class="winner">🏆 ${win.join(' & ')}</div></div><div class="chartrow"><div class="donut" role="img" aria-label="${Object.entries(item.votes).map(([p,v])=>p+' '+v+' %').join(', ')}" style="background:${gradient(item.votes)}"></div><div class="legend">${legend}</div></div><div class="foot">5 réponses · ${win.length>1?'Égalité en tête':item.votes[win[0]]+' % des votes pour le gagnant'}</div>`;
+  cards.appendChild(card);
+ });
+ document.getElementById('empty').style.display=list.length?'none':'block';
+}
+['search','person','sort'].forEach(id=>document.getElementById(id).addEventListener(id==='search'?'input':'change',render));
+render();
+</script></body></html>
